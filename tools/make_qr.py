@@ -28,12 +28,15 @@ def main(url, out, title="QUÉT MÃ ĐỂ LÀM BÀI KIỂM TRA"):
     qr.make(fit=True)
     img = qr.make_image(fill_color="black", back_color="white").convert("RGB")
 
-    w, h = img.size
+    qw, h = img.size
     pad_top, pad_bot = 130, 90
-    canvas = Image.new("RGB", (w, h + pad_top + pad_bot), "white")
-    canvas.paste(img, (0, pad_top))
-    d = ImageDraw.Draw(canvas)
     f1, f2 = load_font(46), load_font(26)
+    probe = ImageDraw.Draw(img)
+    # ảnh rộng đủ chứa tiêu đề và đường link, không để chữ bị cắt
+    w = int(max(qw, probe.textlength(title, font=f1) + 80, probe.textlength(url, font=f2) + 80))
+    canvas = Image.new("RGB", (w, h + pad_top + pad_bot), "white")
+    canvas.paste(img, ((w - qw) // 2, pad_top))
+    d = ImageDraw.Draw(canvas)
     tw = d.textlength(title, font=f1)
     d.text(((w - tw) / 2, 50), title, fill="black", font=f1)
     uw = d.textlength(url, font=f2)
