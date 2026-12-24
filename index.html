@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Kiểm tra thao tác công đoạn</title>
+<style>
+  :root {
+    --bg: #f3f5f9; --card: #fff; --text: #1d2433; --muted: #667085;
+    --primary: #1f5fd1; --primary-d: #174aa6; --line: #d9dfea;
+    --ok: #12804a; --ok-bg: #e6f6ee; --bad: #c62828; --bad-bg: #fdecec; --warn-bg: #fff6e0;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+  header { background: var(--primary); color: #fff; padding: 14px 16px calc(14px) ; position: sticky; top: 0; z-index: 5; }
+  header h1 { margin: 0; font-size: 17px; font-weight: 650; }
+  header .sub { font-size: 13px; opacity: .85; margin-top: 2px; min-height: 1em; }
+  main { max-width: 640px; margin: 0 auto; padding: 16px 14px 190px; }
+  .card { background: var(--card); border-radius: var(--radius); padding: 18px 16px; box-shadow: 0 1px 3px rgba(16,24,40,.08); margin-bottom: 14px; }
+  h2 { font-size: 19px; margin: 0 0 12px; }
+  label.field { display: block; font-weight: 600; margin: 14px 0 6px; }
+  label.field .req { color: var(--bad); }
+  input[type=text] { width: 100%; font-size: 17px; padding: 12px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); }
+  input[type=text]:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(31,95,209,.15); }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .err { color: var(--bad); font-size: 14px; margin-top: 6px; min-height: 0; }
+  .choices { display: grid; gap: 10px; }
+  .choice { display: flex; align-items: flex-start; gap: 12px; padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; user-select: none; }
+  .choice input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--primary); }
+  .choice.on { border-color: var(--primary); background: #eef4ff; }
+  .choice.off { opacity: .45; cursor: not-allowed; }
+  .choice .meta { font-size: 13px; color: var(--muted); }
+  .opt-key { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+  .choice.on .opt-key { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn { display: block; width: 100%; font-size: 17px; font-weight: 650; padding: 14px; border-radius: 12px; border: none; background: var(--primary); color: #fff; cursor: pointer; }
+  .btn:active { background: var(--primary-d); }
+  .btn:disabled { background: #a9b8d6; cursor: not-allowed; }
+  .btn.ghost { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.97); border-top: 1px solid var(--line); padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); z-index: 5; }
+  .bar .inner { max-width: 640px; margin: 0 auto; }
+  .progress { height: 6px; background: #e3e8f2; border-radius: 3px; overflow: hidden; margin: 4px 0 14px; }
+  .progress > div { height: 100%; background: var(--primary); transition: width .2s; }
+  .qhead { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+  .qtext { font-size: 18px; font-weight: 600; margin: 6px 0 16px; }
+  .pill { display: inline-block; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #eef4ff; color: var(--primary); }
+  .pill.retry { background: var(--warn-bg); color: #8a5a00; }
+  .banner { border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  .banner.ok { background: var(--ok-bg); color: var(--ok); }
+  .banner.bad { background: var(--bad-bg); color: var(--bad); }
+  .banner.warn { background: var(--warn-bg); color: #8a5a00; }
+  .big { font-size: 40px; font-weight: 750; line-height: 1.1; }
+  .dots { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .dots button { width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid var(--line); background: #fff; font-weight: 600; font-size: 14px; color: var(--text); cursor: pointer; }
+  .dots button.done { background: #eef4ff; border-color: #b8ccf3; }
+  .dots button.cur { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(31,95,209,.25); }
+  table.sum { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.sum td { padding: 8px 4px; border-bottom: 1px solid var(--line); }
+  table.sum td:last-child { text-align: right; font-weight: 600; }
+  .status { font-size: 13px; }
+  .status.ok { color: var(--ok); } .status.bad { color: var(--bad); } .status.wait { color: var(--muted); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Kiểm tra thao tác công đoạn</h1>
+  <div class="sub" id="hdrSub"></div>
+</header>
+<main id="app"><div class="card">Đang tải câu hỏi…</div></main>
+<div class="bar hidden" id="bar"><div class="inner" id="barInner"></div></div>
+
+<script>
+/* ===================== CẤU HÌNH ===================== */
+// Dán URL Web App của Google Apps Script vào đây (xem HUONG_DAN.md)
+const API_URL = "PASTE_APPS_SCRIPT_URL_HERE";
+const MAX_SECTIONS = 2;           // số công đoạn tối đa được chọn
+const SHUFFLE_QUESTIONS = true;   // xáo thứ tự câu hỏi mỗi vòng
+// Không xáo thứ tự đáp án vì có đáp án dạng "Cả B & C đúng" phụ thuộc chữ cái.
+/* ==================================================== */
+
+const STATE_KEY = "quiz_state_v1";
+const QUEUE_KEY = "quiz_queue_v1";
+let BANK = null;   // { sections: [...] }
+let S = null;      // trạng thái bài đang làm (lưu localStorage)
+
+const $ = (sel) => document.querySelector(sel);
+const app = $("#app"), bar = $("#bar"), barInner = $("#barInner"), hdrSub = $("#hdrSub");
+
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (v === true) n.setAttribute(k, "");
+    else if (v !== false && v != null) n.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null) n.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return n;
+}
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function save() { if (S) localStorage.setItem(STATE_KEY, JSON.stringify(S)); else localStorage.removeItem(STATE_KEY); }
+function section(id) { return BANK.sections.find(s => s.id === id); }
+function question(secId, qid) { return section(secId).questions.find(q => q.id === qid); }
+function uid() { return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
+function setBar(...nodes) { barInner.replaceChildren(...nodes); bar.classList.toggle("hidden", nodes.length === 0); }
+function scrollTop() { window.scrollTo({ top: 0 }); }
+
+/* ---------- Khởi động ---------- */
+async function boot() {
+  try {
+    const r = await fetch("questions.json", { cache: "no-cache" });
+    BANK = await r.json();
+  } catch (e) {
+    app.replaceChildren(el("div", { class: "card" }, el("div", { class: "banner bad" }, "Không tải được ngân hàng câu hỏi. Hãy kiểm tra mạng rồi tải lại trang.")));
+    return;
+  }
+  try { S = JSON.parse(localStorage.getItem(STATE_KEY) || "null"); } catch { S = null; }
+  // trạng thái cũ không khớp ngân hàng câu hỏi hiện tại -> bỏ
+  if (S && !(S.sections || []).every(id => section(id))) S = null;
+  flushQueue();
+  route();
+}
+window.addEventListener("online", flushQueue);
+
+function route() {
+  if (!S) return renderInfo();
+  if (S.phase === "quiz") return renderQuestion();
+  if (S.phase === "roundResult") return renderRoundResult();
+  if (S.phase === "sectionDone") return renderSectionDone();
+  if (S.phase === "finished") return renderFinished();
+  renderInfo();
+}
+
+/* ---------- Màn 1: thông tin nhân viên ---------- */
+function renderInfo(prefill = {}) {
+  hdrSub.textContent = "";
+  const empId = el("input", { type: "text", id: "empId", autocomplete: "off", autocapitalize: "characters", maxlength: "30", placeholder: "VD: 012345", value: prefill.employeeId || "" });
+  const cell = el("input", { type: "text", id: "cell", autocomplete: "off", autocapitalize: "characters", maxlength: "30", placeholder: "VD: Cell 3", value: prefill.cell || "" });
+  const errBox = el("div", { class: "err", id: "err" });
+  const picked = new Set(prefill.sections || []);
+
+  const list = el("div", { class: "choices" });
+  const items = BANK.sections.map(sec => {
+    const cb = el("input", { type: "checkbox", value: sec.id });
+    cb.checked = picked.has(sec.id);
+    const row = el("label", { class: "choice" }, cb, el("div", {}, el("div", { style: "font-weight:600" }, sec.name), el("div", { class: "meta" }, sec.questions.length + " câu")));
+    cb.addEventListener("change", () => {
+      if (cb.checked) picked.add(sec.id); else picked.delete(sec.id);
+      sync();
+    });
+    list.append(row);
+    return { cb, row };
+  });
+  function sync() {
+    const full = picked.size >= MAX_SECTIONS;
+    for (const { cb, row } of items) {
+      cb.disabled = full && !cb.checked;
+      row.classList.toggle("on", cb.checked);
+      row.classList.toggle("off", cb.disabled);
+    }
+    $("#pickHint").textContent = `Đã chọn ${picked.size}/${MAX_SECTIONS}`;
+  }
+
+  const start = el("button", { class: "btn", onclick: () => {
+    const e = [];
+    const id = empId.value.trim(), c = cell.value.trim();
+    if (!id) e.push("Vui lòng nhập Mã nhân viên.");
+    if (!c) e.push("Vui lòng nhập Cell làm việc.");
+    if (picked.size === 0) e.push("Vui lòng chọn ít nhất 1 công đoạn.");
+    errBox.replaceChildren(...e.map(t => el("div", {}, t)));
+    if (e.length) return;
+    // giữ thứ tự công đoạn như trong file Excel
+    const secs = BANK.sections.map(s => s.id).filter(x => picked.has(x));
+    S = { sessionId: uid(), employeeId: id, cell: c, sections: secs, secIndex: 0, results: [] };
+    startSection();
+  } }, "Bắt đầu làm bài");
+
+  app.replaceChildren(
+    el("div", { class: "card" },
+      el("h2", {}, "Thông tin nhân viên"),
+      el("label", { class: "field", for: "empId" }, "Mã nhân viên ", el("span", { class: "req" }, "*")), empId,
+      el("label", { class: "field", for: "cell" }, "Cell làm việc ", el("span", { class: "req" }, "*")), cell,
+      el("label", { class: "field" }, "Công đoạn ", el("span", { class: "req" }, "*")),
+      el("div", { class: "hint", id: "pickHint", style: "margin:-2px 0 8px" }),
+      list,
+      errBox,
+    ),
+    queueNotice(),
+  );
+  setBar(start);
+  sync();
+  scrollTop();
+}
+
+/* ---------- Bắt đầu 1 công đoạn / 1 vòng ---------- */
+function startSection() {
+  const sec = section(S.sections[S.secIndex]);
+  S.cur = { secId: sec.id, round: 1, startedAt: Date.now(), wrongEver: [], firstRoundWrong: null };
+  startRound(sec.questions.map(q => q.id));
+}
+function startRound(qids) {
+  S.cur.qids = SHUFFLE_QUESTIONS ? shuffle(qids) : qids.slice();
+  S.cur.answers = {};
+  S.cur.pos = 0;
+  S.phase = "quiz";
+  save(); route();
+}
+
+/* ---------- Màn 2: làm từng câu ---------- */
+function renderQuestion() {
+  const c = S.cur, sec = section(c.secId);
+  const qid = c.qids[c.pos], q = question(c.secId, qid);
+  const total = c.qids.length;
+  hdrSub.textContent = `${S.employeeId} · ${S.cell} · ${sec.name}` + (S.sections.length > 1 ? ` (${S.secIndex + 1}/${S.sections.length})` : "");
+
+  const answered = Object.keys(c.answers).length;
+  const opts = el("div", { class: "choices" });
+  for (const o of q.options) {
+    const on = c.answers[qid] === o.key;
+    opts.append(el("div", { class: "choice" + (on ? " on" : ""), role: "radio", "aria-checked": on ? "true" : "false", tabindex: "0",
+      onclick: () => pick(o.key), onkeydown: (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(o.key); } } },
+      el("span", { class: "opt-key" }, o.key), el("span", {}, o.text)));
+  }
+  function pick(key) {
+    c.answers[qid] = key; save();
+    // tự chuyển sang câu chưa làm tiếp theo cho nhanh
+    setTimeout(() => {
+      const next = nextUnanswered();
+      if (next !== -1 && c.pos < total - 1) c.pos = next;
+      save(); renderQuestion();
+    }, 180);
+    renderQuestion();
+  }
+
+  const dots = el("div", { class: "dots" }, c.qids.map((id, i) =>
+    el("button", { class: (c.answers[id] ? "done " : "") + (i === c.pos ? "cur" : ""), "aria-label": "Câu " + (i + 1), onclick: () => { c.pos = i; save(); renderQuestion(); } }, i + 1)));
+
+  app.replaceChildren(
+    el("div", { class: "card" },
+      el("div", { class: "qhead" },
+        el("span", {}, `Câu ${c.pos + 1}/${total}`),
+        c.round > 1 ? el("span", { class: "pill retry" }, `Làm lại lần ${c.round - 1}`) : el("span", { class: "pill" }, sec.name)),
+      el("div", { class: "progress" }, el("div", { style: `width:${answered / total * 100}%` })),
+      el("div", { class: "qtext" }, q.text),
+      opts,
+    ),
+    total > 1 ? dots : null,
+  );
+
+  const prev = el("button", { class: "btn ghost", disabled: c.pos === 0, onclick: () => { c.pos--; save(); renderQuestion(); scrollTop(); } }, "← Câu trước");
+  const allDone = answered === total;
+  const next = c.pos < total - 1
+    ? el("button", { class: "btn ghost", onclick: () => { c.pos++; save(); renderQuestion(); scrollTop(); } }, "Câu sau →")
+    : null;
+  const submit = el("button", { class: "btn", disabled: !allDone, onclick: grade }, allDone ? "Nộp bài" : `Còn ${total - answered} câu chưa làm`);
+  setBar(el("div", { class: "row", style: "margin-bottom:10px" }, prev, next || el("span")), submit);
+}
+function nextUnanswered() {
+  const c = S.cur;
+  for (let k = 1; k <= c.qids.length; k++) {
+    const i = (c.pos + k) % c.qids.length;
+    if (!c.answers[c.qids[i]]) return i;
+  }
+  return -1;
+}
+
+/* ---------- Chấm vòng ---------- */
+function grade() {
+  const c = S.cur;
+  const wrong = c.qids.filter(id => question(c.secId, id).answer !== c.answers[id]);
+  if (c.firstRoundWrong === null) c.firstRoundWrong = wrong.length;
+  for (const id of wrong) if (!c.wrongEver.includes(id)) c.wrongEver.push(id);
+  c.lastWrong = wrong;
+  c.lastTotal = c.qids.length;
+  if (wrong.length === 0) return finishSection();
+  S.phase = "roundResult";
+  save(); route();
+}
+
+/* ---------- Màn 3: kết quả vòng có câu sai ---------- */
+function renderRoundResult() {
+  const c = S.cur, sec = section(c.secId);
+  const n = c.lastWrong.length;
+  app.replaceChildren(
+    el("div", { class: "card" },
+      el("div", { class: "banner bad" },
+        el("div", { class: "big" }, `${c.lastTotal - n}/${c.lastTotal}`),
+        el("div", {}, `câu đúng · sai ${n} câu`)),
+      el("p", {}, `Bạn cần làm lại ${n} câu sai của công đoạn `, el("b", {}, sec.name), " cho đến khi trả lời đúng hết."),
+      el("p", { class: "hint" }, "Đáp án đúng không được hiển thị — hãy đọc kỹ và suy nghĩ lại theo Work standard."),
+    ),
+  );
+  setBar(el("button", { class: "btn", onclick: () => { c.round++; startRound(c.lastWrong); } }, `Làm lại ${n} câu sai`));
+  scrollTop();
+}
+
+/* ---------- Hoàn thành 1 công đoạn ---------- */
+function finishSection() {
+  const c = S.cur, sec = section(c.secId);
+  const res = {
+    sessionId: S.sessionId,
+    employeeId: S.employeeId,
+    cell: S.cell,
+    sectionId: sec.id,
+    sectionName: sec.name,
+    totalQuestions: sec.questions.length,
+    retries: c.round - 1,
+    firstRoundWrong: c.firstRoundWrong,
+    wrongQuestions: c.wrongEver.map(id => "Câu " + question(sec.id, id).no).sort((a, b) => parseInt(a.slice(4)) - parseInt(b.slice(4))).join(", "),
+    durationSec: Math.round((Date.now() - c.startedAt) / 1000),
+  };
+  S.results.push(res);
+  enqueue(res);
+  S.phase = (S.secIndex < S.sections.length - 1) ? "sectionDone" : "finished";
+  delete S.cur;
+  save(); route();
+  flushQueue();
+}
+
+function resultCard(r) {
+  return el("div", { class: "card" },
+    el("h2", {}, r.sectionName),
+    el("table", { class: "sum" },
+      el("tr", {}, el("td", {}, "Số câu"), el("td", {}, r.totalQuestions)),
+      el("tr", {}, el("td", {}, "Sai ở lần làm đầu"), el("td", {}, r.firstRoundWrong)),
+      el("tr", {}, el("td", {}, "Số lần phải làm lại"), el("td", {}, r.retries)),
+      el("tr", {}, el("td", {}, "Thời gian"), el("td", {}, fmtDur(r.durationSec))),
+    ),
+    el("div", { class: "status wait", "data-status": r.sessionId + "|" + r.sectionId, style: "margin-top:10px" }),
+  );
+}
+function fmtDur(s) { const m = Math.floor(s / 60); return (m ? m + " phút " : "") + (s % 60) + " giây"; }
+
+/* ---------- Màn 4: xong 1 công đoạn, còn công đoạn tiếp ---------- */
+function renderSectionDone() {
+  const r = S.results[S.results.length - 1];
+  const nextSec = section(S.sections[S.secIndex + 1]);
+  app.replaceChildren(
+    el("div", { class: "banner ok" }, el("b", {}, "✓ Hoàn thành công đoạn " + r.sectionName)),
+    resultCard(r),
+  );
+  setBar(el("button", { class: "btn", onclick: () => { S.secIndex++; startSection(); scrollTop(); } }, "Tiếp tục: " + nextSec.name + " →"));
+  updateStatuses();
+  scrollTop();
+}
+
+/* ---------- Màn 5: hoàn thành tất cả ---------- */
+function renderFinished() {
+  hdrSub.textContent = `${S.employeeId} · ${S.cell}`;
+  app.replaceChildren(
+    el("div", { class: "banner ok" }, el("div", { style: "font-size:20px;font-weight:700" }, "🎉 Hoàn thành bài kiểm tra"), el("div", {}, "Cảm ơn bạn, " + S.employeeId + ".")),
+    ...S.results.map(resultCard),
+    queueNotice(),
+  );
+  setBar(el("button", { class: "btn ghost", onclick: () => {
+    const prefill = { cell: S.cell };
+    S = null; save(); renderInfo(prefill);
+  } }, "Làm bài mới (nhân viên khác)"));
+  updateStatuses();
+  scrollTop();
+}
+
+/* ---------- Gửi kết quả (có hàng đợi khi mất mạng) ---------- */
+function getQueue() { try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); } catch { return []; } }
+function setQueue(q) { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); }
+function enqueue(r) { const q = getQueue(); q.push(r); setQueue(q); }
+const sentKeys = new Set();
+let flushing = false;
+async function flushQueue() {
+  if (flushing) return;
+  flushing = true;
+  updateStatuses();
+  try {
+    for (const item of getQueue()) {
+      const key = item.sessionId + "|" + item.sectionId;
+      let ok = false;
+      if (API_URL.startsWith("https://")) {
+        try {
+          // text/plain để trình duyệt không gửi preflight CORS (Apps Script không hỗ trợ OPTIONS)
+          const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(item), redirect: "follow" });
+          const j = await r.json();
+          ok = j && j.ok === true;
+          if (!ok) console.warn("API trả lỗi:", j);
+        } catch (e) { console.warn("Gửi thất bại, sẽ thử lại:", e); }
+      }
+      if (ok) {
+        sentKeys.add(key);
+        setQueue(getQueue().filter(x => x.sessionId + "|" + x.sectionId !== key));
+      }
+    }
+  } finally {
+    flushing = false;
+    updateStatuses();
+  }
+}
+function updateStatuses() {
+  const pending = new Set(getQueue().map(x => x.sessionId + "|" + x.sectionId));
+  document.querySelectorAll("[data-status]").forEach(n => {
+    const k = n.getAttribute("data-status");
+    if (pending.has(k)) {
+      n.className = "status " + (flushing ? "wait" : "bad");
+      n.textContent = flushing ? "Đang gửi kết quả…" : "⚠ Chưa gửi được kết quả — đừng xoá dữ liệu trình duyệt, kết quả sẽ tự gửi lại khi có mạng.";
+    } else {
+      n.className = "status ok"; n.textContent = "✓ Đã lưu kết quả";
+    }
+  });
+  const qn = $("#queueNotice");
+  if (qn) {
+    const left = getQueue().length;
+    qn.classList.toggle("hidden", left === 0);
+    qn.replaceChildren(`Còn ${left} kết quả chưa gửi được. `, el("button", { class: "btn ghost", style: "margin-top:8px", onclick: flushQueue }, "Gửi lại ngay"));
+  }
+}
+function queueNotice() { const n = el("div", { class: "banner warn hidden", id: "queueNotice" }); setTimeout(updateStatuses); return n; }
+
+boot();
+</script>
+</body>
+</html>

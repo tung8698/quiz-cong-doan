@@ -1,0 +1,883 @@
+{
+ "sections": [
+  {
+   "id": "screw",
+   "name": "Bắt vít",
+   "sheet": "Tighten screw",
+   "questions": [
+    {
+     "id": "screw-1",
+     "no": 1,
+     "text": "Bạn phát hiện ra mình bắt vít bị nghiêng bạn sẽ làm gì?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Tháo vít ra bắt lại."
+      },
+      {
+       "key": "B",
+       "text": "Giật đèn TSS thông báo LD/SP đưa máy ra ngoài để xử lý."
+      },
+      {
+       "key": "C",
+       "text": "Cứ để nguyên như vậy coi như không biết và cho máy đi."
+      }
+     ],
+     "answer": "B"
+    },
+    {
+     "id": "screw-2",
+     "no": 2,
+     "text": "Bạn phát hiện ra loại vít không đúng với vít tại công đoạn bạn sẽ làm gì ?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Coi như không biết cứ làm bình thường"
+      },
+      {
+       "key": "B",
+       "text": "Hoàn thành thao tác, giật đèn thông báo LD/SP."
+      },
+      {
+       "key": "C",
+       "text": "Nhặt vít để sang hộp bên cạnh, không thông báo cho ai. Vẫn tiếp tục làm"
+      }
+     ],
+     "answer": "B"
+    },
+    {
+     "id": "screw-3",
+     "no": 3,
+     "text": "Đầu giờ bạn kiểm tra phát hiện DRV bít không đúng với WSD bạn sẽ làm gì?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Thông báo cho LD/SP kiểm tra và thay thế."
+      },
+      {
+       "key": "B",
+       "text": "Coi như không biết vẫn sử dụng bình thường."
+      },
+      {
+       "key": "C",
+       "text": "Tháo ra đổi với công đoạn bên cạnh."
+      }
+     ],
+     "answer": "A"
+    },
+    {
+     "id": "screw-4",
+     "no": 4,
+     "text": "Trong khi bắt vít bạn phát hiện ra vít bị trờn zen bạn sẽ làm gì?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Giật đèn TSS thông báo cho LD/SP kiểm tra và đưa máy lên repair sửa chữa."
+      },
+      {
+       "key": "B",
+       "text": "Nghĩ không làm sao cho máy đi bình thường"
+      }
+     ],
+     "answer": "A"
+    },
+    {
+     "id": "screw-5",
+     "no": 5,
+     "text": "Tại công đoạn của bạn có 2 DRV ,2 dải lực vít khác nhau bạn phát hiện mình lấy nhầm 1 DRV bắt cho hết các vị trí tại công đoạn bạn sẽ làm gì?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Hoàn thành thao tác và thông báo cho LD/SP"
+      },
+      {
+       "key": "B",
+       "text": "Nghĩ là không có làm sao vẫn tiếp tục làm."
+      }
+     ],
+     "answer": "A"
+    },
+    {
+     "id": "screw-6",
+     "no": 6,
+     "text": "Trong quá trình bắt vít bạn làm vít rơi trong máy bạn sẽ làm gì?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Nhặt vít ra và làm tiếp công việc."
+      },
+      {
+       "key": "B",
+       "text": "Thông báo cho LD/SP đưa máy ra ngoài xử lý."
+      },
+      {
+       "key": "C",
+       "text": "Nghĩ không làm sao tiếp tục làm tiếp và không thông báo cho ai."
+      }
+     ],
+     "answer": "B"
+    },
+    {
+     "id": "screw-7",
+     "no": 7,
+     "text": "Trong quá trình bắt vít, bạn bắt vít trượt vào linh kiện bên cạnh dẫn đên linh kiện bị gãy, vỡ bạn sẽ làm gì?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Thông báo cho LD/SP đưa máy ra ngoài xử lý."
+      },
+      {
+       "key": "B",
+       "text": "Nghĩ là không làm sao vẫn tiếp tục làm bình thường và cho máy đi."
+      },
+      {
+       "key": "C",
+       "text": "Tự tháo linh kiện NG ra và thay linh kiện OK vào"
+      }
+     ],
+     "answer": "A"
+    },
+    {
+     "id": "screw-8",
+     "no": 8,
+     "text": "Trong quá trình bắt vít bạn phát hiện bắt vít không kịch điểm bạn sẽ làm gì?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Vẫn làm bình thường nghĩ không làm sao"
+      },
+      {
+       "key": "B",
+       "text": "Thông báo cho LD/SP lấy lại lực vít"
+      },
+      {
+       "key": "C",
+       "text": "Tự ý điều chỉnh lại lực bắt vít và không thông báo cho ai."
+      }
+     ],
+     "answer": "B"
+    },
+    {
+     "id": "screw-9",
+     "no": 9,
+     "text": "Khi bắt vít phải thẳng tay kịch điểm là đúng hay sai?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Đúng"
+      },
+      {
+       "key": "B",
+       "text": "Sai"
+      }
+     ],
+     "answer": "A"
+    },
+    {
+     "id": "screw-10",
+     "no": 10,
+     "text": "Khi bắt vít, cầm 1 lúc nhiều vít để thao tác nhanh hơn là đúng hay sai?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Đúng"
+      },
+      {
+       "key": "B",
+       "text": "Sai"
+      }
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "id": "ffc",
+   "name": "Cắm HNS/FFC",
+   "sheet": "HNS.FFC",
+   "questions": [
+    {
+     "id": "ffc-1",
+     "no": 1,
+     "text": "Với cáp FFC không khóa, vị trí ấn lại của FFC loại 7-16 chân pin và loại >17 chân pin là:",
+     "options": [
+      {
+       "key": "A",
+       "text": "Cả hai đều ấn ở giữa."
+      },
+      {
+       "key": "B",
+       "text": "7-16 chân ấn 2 cạnh; >17 chân ấn ở giữa."
+      },
+      {
+       "key": "C",
+       "text": "7-16 chân ấn ở giữa; >17 chân ấn ở 2 cạnh."
+      }
+     ],
+     "answer": "C"
+    },
+    {
+     "id": "ffc-2",
+     "no": 2,
+     "text": "Điền từ vào chỗ trống: “Khi rút cáp FFC có khóa, bước đầu tiên là ______ connector, sau đó mới _______ ra khỏi connector”.",
+     "options": [
+      {
+       "key": "A",
+       "text": "Ấn mạnh - đẩy cáp."
+      },
+      {
+       "key": "B",
+       "text": "Mở khóa - rút cáp FFC theo hướng thẳng"
+      },
+      {
+       "key": "C",
+       "text": "Bẻ gập - kéo dây"
+      }
+     ],
+     "answer": "B"
+    },
+    {
+     "id": "ffc-3",
+     "no": 3,
+     "text": "Với loại FFC không khóa, nhỏ hơn 7 chân pin thì không được ấn lại sau khi cắm đúng hay sai?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Đúng"
+      },
+      {
+       "key": "B",
+       "text": "Sai"
+      }
+     ],
+     "answer": "A"
+    },
+    {
+     "id": "ffc-4",
+     "no": 4,
+     "text": "Bạn phát hiện sau khi cắm FFC bị lệch so với tiêu chuẩn, bạn sẽ làm gì?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Cho máy đi, đằng nào checker cũng phát hiện ra."
+      },
+      {
+       "key": "B",
+       "text": "Rút FFC ra, kiểm tra mặt pattern. Nếu mặt pattern không bị bong, gãy, chùn chân thì được phép cắm lại. Nếu FFC bị NG thì thông tin cho SP/CLD để xử lý."
+      },
+      {
+       "key": "C",
+       "text": "Chỉ cần ấn lại FFC là được."
+      }
+     ],
+     "answer": "B"
+    },
+    {
+     "id": "ffc-5",
+     "no": 5,
+     "text": "Theo bạn thao tác ấn lại FFC như thế nào là đúng?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Phải ấn thẳng, không nghiêng, lệch FFC tránh làm gãy, gập vị trí Pattern và tấm trợ lực"
+      },
+      {
+       "key": "B",
+       "text": "Ấn lại FFC như thế nào cũng được vì đã cắm kịch điểm rồi."
+      },
+      {
+       "key": "C",
+       "text": "Ấn thật mạnh để FFC kịch điểm."
+      }
+     ],
+     "answer": "A"
+    },
+    {
+     "id": "ffc-6",
+     "no": 6,
+     "text": "Bạn phát hiện công đoạn bên cạnh mình không ấn lại FFC sau khi cắm, bạn sẽ làm gì?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Không làm gì cả, bởi vì đó không phải là việc của mình."
+      },
+      {
+       "key": "B",
+       "text": "Nhắc nhở bạn OP đó follow Work standard, ấn lại FFC sau khi cắm."
+      },
+      {
+       "key": "C",
+       "text": "Giật đèn TSS thông tin cho SP/CLD bạn OP bỏ qua thao tác."
+      },
+      {
+       "key": "D",
+       "text": "Cả B & C đúng"
+      }
+     ],
+     "answer": "D"
+    },
+    {
+     "id": "ffc-7",
+     "no": 7,
+     "text": "Bạn phát hiện FFC tại công đoạn của mình gập sai nếp gấp, bạn sẽ làm gì?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Làm như bình thường, gập FFC sai nếp gấp không ảnh hưởng đến chức năng của máy in."
+      },
+      {
+       "key": "B",
+       "text": "Giật đèn TSS, thông tin ngày cho SP/CLD về điểm bất thường để xử lý."
+      },
+      {
+       "key": "C",
+       "text": "Để FFC bị sai nếp gấp vào hộp NG và không cần thông báo cho ai."
+      }
+     ],
+     "answer": "B"
+    },
+    {
+     "id": "ffc-8",
+     "no": 8,
+     "text": "Bạn phát hiện FFC bị rách trước khi cắm FFC vào máy, bạn sẽ làm gì?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Để FFC bị rách vào hộp NG và không cần thông báo cho ai."
+      },
+      {
+       "key": "B",
+       "text": "Làm như bình thường, đằng nào checker cũng sẽ phát hiện ra."
+      },
+      {
+       "key": "C",
+       "text": "Giật đèn TSS, thông tin ngày cho SP/CLD về điểm bất thường để xử lý."
+      }
+     ],
+     "answer": "C"
+    }
+   ]
+  },
+  {
+   "id": "checker",
+   "name": "Checker",
+   "sheet": "Checker",
+   "questions": [
+    {
+     "id": "checker-1",
+     "no": 1,
+     "text": "Mục đích của Checker để làm gì trong sản xuất?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Phát hiện lỗi và kiểm soát chất lượng sản phẩm"
+      },
+      {
+       "key": "B",
+       "text": "Để cho đủ các công đoạn trên dây chuyền"
+      }
+     ],
+     "answer": "A"
+    },
+    {
+     "id": "checker-2",
+     "no": 2,
+     "text": "OP tại công đoạn Checker phải làm những gì khi bắt đầu ca làm việc?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Không cần làm gì. Việc xác nhận Checker không phải của OP"
+      },
+      {
+       "key": "B",
+       "text": "Kiểm tra sản phẩm đầu tiên để xác nhận tình trạng của Jig sau khi nhóm QC hiệu chỉnh Jig đầu giờ"
+      },
+      {
+       "key": "C",
+       "text": "Đi hỗ trợ những công đoạn khác vì chưa có máy đầu giờ"
+      }
+     ],
+     "answer": "B"
+    },
+    {
+     "id": "checker-3",
+     "no": 3,
+     "text": "Checker cần làm gì khi xuất hiện cùng một lỗi xuất hiện trên nhiều sản phẩm?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Không làm gì vì không phải trách nhiệm"
+      },
+      {
+       "key": "B",
+       "text": "Bê máy ra ngoài khu vực để máy chờ sửa chữa"
+      },
+      {
+       "key": "C",
+       "text": "Giật đèn TSS thông báo cho CLD/ SP khi một lỗi Fail xuất hiện liên tục trên nhiều sản phẩm"
+      }
+     ],
+     "answer": "C"
+    },
+    {
+     "id": "checker-4",
+     "no": 4,
+     "text": "Sau khi Checker Fail, làm thế nào để phân biệt máy Fail với máy OK trên dây chuyền mà không bị nhầm lẫn?",
+     "options": [
+      {
+       "key": "A",
+       "text": "OP thấy ùn máy nên bê máy Fail ra ngoài và không thông tin cho CLD/ SP"
+      },
+      {
+       "key": "B",
+       "text": "OP giật đèn gọi CLD/ SP đến xác nhận hiện tượng Fail, sau đó ghi tam giác thông tin máy Fail cho QC model và bê máy ra ngoài"
+      },
+      {
+       "key": "C",
+       "text": "OP thấy lỗi này quen nên tự sửa để cho máy Pass. Tránh ùn máy trên dây chuyền"
+      }
+     ],
+     "answer": "B"
+    },
+    {
+     "id": "checker-5",
+     "no": 5,
+     "text": "Tại sao tuân thủ quy định 5S Jig sau mỗi ca làm việc?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Giúp Jig đạt hiệu năng tốt nhất khi hoạt động"
+      },
+      {
+       "key": "B",
+       "text": "Không cần thiết, việc 5S và bảo dưỡng Jig là của nhóm PM"
+      }
+     ],
+     "answer": "A"
+    },
+    {
+     "id": "checker-6",
+     "no": 6,
+     "text": "Theo bạn, OP tại Checker thiếu trách nhiệm trong công việc có thể gây ra hậu quả gì cho Công ty?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Không ảnh hưởng gì"
+      },
+      {
+       "key": "B",
+       "text": "Sản phẩm gây ra lỗi khi đến tay Khách hàng. Làm ảnh hưởng đến hình ảnh của Công ty"
+      }
+     ],
+     "answer": "B"
+    },
+    {
+     "id": "checker-7",
+     "no": 7,
+     "text": "OP đã làm tại công đoạn Checker nhiều năm, khi xảy ra vấn đề OP tự ý sửa máy và không thông tin cho CLD/ SP/ QC model để điểu tra nguyên nhân?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Đúng"
+      },
+      {
+       "key": "B",
+       "text": "Sai"
+      }
+     ],
+     "answer": "B"
+    },
+    {
+     "id": "checker-8",
+     "no": 8,
+     "text": "Tại công đoạn checker, bạn cảm thấy có máy sắp bị fail bạn vội tắt chương trình để máy Fail không lên hệ thống?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Đúng"
+      },
+      {
+       "key": "B",
+       "text": "Sai"
+      }
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "id": "grease",
+   "name": "Bôi mỡ",
+   "sheet": "Grease",
+   "questions": [
+    {
+     "id": "grease-1",
+     "no": 1,
+     "text": "Phải bôi đúng loại mỡ không theo Work standard?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Đúng"
+      },
+      {
+       "key": "B",
+       "text": "Sai"
+      }
+     ],
+     "answer": "A"
+    },
+    {
+     "id": "grease-2",
+     "no": 2,
+     "text": "Phải bôi đúng điểm mỡ vào linh kiện theo Work standard?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Đúng"
+      },
+      {
+       "key": "B",
+       "text": "Sai"
+      }
+     ],
+     "answer": "A"
+    },
+    {
+     "id": "grease-3",
+     "no": 3,
+     "text": "Không cần bôi đủ lượng mỡ vào linh kiện theo Work standard?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Đúng"
+      },
+      {
+       "key": "B",
+       "text": "Sai"
+      }
+     ],
+     "answer": "B"
+    },
+    {
+     "id": "grease-4",
+     "no": 4,
+     "text": "Chỉ cần sản phẩm vẫn hoạt động được thì bôi mỡ sai loại mỡ cũng có thể chấp nhận được",
+     "options": [
+      {
+       "key": "A",
+       "text": "Đúng"
+      },
+      {
+       "key": "B",
+       "text": "Sai"
+      }
+     ],
+     "answer": "B"
+    },
+    {
+     "id": "grease-5",
+     "no": 5,
+     "text": "Khi phát hiện loại mỡ sử dụng tại công đoạn của bạn có nhãn khác với hướng dẫn thao tác, bạn nên làm gì?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Tiếp tục sản xuất nếu màu sắc giống nhau"
+      },
+      {
+       "key": "B",
+       "text": "Hỏi đồng nghiệp và làm theo"
+      },
+      {
+       "key": "C",
+       "text": "Dừng sử dụng và thông báo SP/CLD/QC để xác nhận."
+      },
+      {
+       "key": "D",
+       "text": "Tự thay bằng loại mỡ khác"
+      }
+     ],
+     "answer": "C"
+    },
+    {
+     "id": "grease-6",
+     "no": 6,
+     "text": "Bôi nhiều mỡ hơn tiêu chuẩn sẽ giúp sản phẩm hoạt động tốt hơn và an toàn hơn.",
+     "options": [
+      {
+       "key": "A",
+       "text": "Đúng"
+      },
+      {
+       "key": "B",
+       "text": "Sai"
+      }
+     ],
+     "answer": "B"
+    },
+    {
+     "id": "grease-7",
+     "no": 7,
+     "text": "Nếu bỏ qua thao tác bôi mỡ vào linh kiện, hậu quả là gì?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Không ảnh hưởng gì"
+      },
+      {
+       "key": "B",
+       "text": "Sản phẩm có thể giảm tuổi thọ hoặc phát sinh lỗi tại khách hàng"
+      },
+      {
+       "key": "C",
+       "text": "Chỉ ảnh hưởng ngoại quan"
+      }
+     ],
+     "answer": "B"
+    },
+    {
+     "id": "grease-8",
+     "no": 8,
+     "text": "Nếu thấy người hỗ trợ công đoạn của bạn bỏ qua thao tác bôi mỡ, bạn sẽ làm gì?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Kệ không phải việc của mình."
+      },
+      {
+       "key": "B",
+       "text": "Giật đèn TSS, thông báo ngay cho SP/CLD/QC để xử lý."
+      },
+      {
+       "key": "C",
+       "text": "Cuối giờ làm việc thông báo cho SP/CLD/QC vì bạn đó đang hỗ trợ mình."
+      }
+     ],
+     "answer": "B"
+    },
+    {
+     "id": "grease-9",
+     "no": 9,
+     "text": "Sau kì nghỉ dài, bạn không nhớ rõ vị trí bôi mỡ trong Work standard. Bạn nên làm gì?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Bôi theo kinh nghiệm"
+      },
+      {
+       "key": "B",
+       "text": "Quan sát sản phẩm khác và làm theo"
+      },
+      {
+       "key": "C",
+       "text": "Đọc lại Work standard, thông tin cho SP/CLD/QC để xác nhận trước khi thao tác"
+      },
+      {
+       "key": "D",
+       "text": "Bỏ qua vị trí đó"
+      }
+     ],
+     "answer": "C"
+    },
+    {
+     "id": "grease-10",
+     "no": 10,
+     "text": "Điều nào sau đây phản ánh đúng nhận thức về công đoạn bôi mỡ?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Chỉ cần bôi có mỡ là được"
+      },
+      {
+       "key": "B",
+       "text": "Chỉ bôi khi có audit kiểm tra."
+      },
+      {
+       "key": "C",
+       "text": "Bôi đúng loại mỡ- đúng vị trí - đúng lượng - kiểm tra lại trước khi chuyển sản phẩm sang công đoạn tiếp theo"
+      },
+      {
+       "key": "D",
+       "text": "Bỏ qua thao tác bỗi mỡ để giam thao tác."
+      }
+     ],
+     "answer": "C"
+    }
+   ]
+  },
+  {
+   "id": "packing",
+   "name": "Đóng gói",
+   "sheet": "Packing",
+   "questions": [
+    {
+     "id": "packing-1",
+     "no": 1,
+     "text": "Bạn phát hiện công đoạn PK1 dán thiếu linh kiện thị trường, hành động nào sau đây là đúng?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Nhắc OP PK1 dán đủ linh kiện theo Work standard"
+      },
+      {
+       "key": "B",
+       "text": "Cứ thế đóng máy cho đi, vì công đoạn của mình không phải bắn barcode linh kiện thiếu đó."
+      },
+      {
+       "key": "C",
+       "text": "Ngay lập tức, giật đèn TSS thông tin cho SP/LD/QC hỗ trợ cho máy ra ngoài xử lý."
+      },
+      {
+       "key": "D",
+       "text": "A & C đúng"
+      }
+     ],
+     "answer": "D"
+    },
+    {
+     "id": "packing-2",
+     "no": 2,
+     "text": "Bạn có được dùng 1 bộ tài liệu để bắn cho nhiều bộ tài liệu khác nhau hay không?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Có. Vì cùng chung 1 mã tài liệu, bắn 1 bộ cho nhanh."
+      },
+      {
+       "key": "B",
+       "text": "Không. Tuyệt đối không được dùng 1 bộ tài liệu để bắn cho bộ tài liệu khác, tránh trường hợp lấy thiếu tài liệu."
+      }
+     ],
+     "answer": "B"
+    },
+    {
+     "id": "packing-3",
+     "no": 3,
+     "text": "Tại công đoạn của bạn phát hiện Label bị rách nhưng vẫn đọc được mã vạch, bạn xử lý thế nào?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Ghép lại và dán lên vỏ hộp, không ảnh hưởng gì. Vì phần mã vạch vẫn đọc được."
+      },
+      {
+       "key": "B",
+       "text": "Tự giác máy ra ngoài ghế, đợi SP/LD xử lý."
+      },
+      {
+       "key": "C",
+       "text": "Giật đèn TSS để thông tin ngay cho SP/LD xử lý"
+      }
+     ],
+     "answer": "C"
+    },
+    {
+     "id": "packing-4",
+     "no": 4,
+     "text": "Bạn phát hiện tài liệu bị rách, bẩn từ đầu vào. Bạn xử lý như thế là đúng.",
+     "options": [
+      {
+       "key": "A",
+       "text": "Linh kiện NG nhẹ (bẩn, rách) không ảnh hưởng lắm, cứ thế đóng máy cho đi."
+      },
+      {
+       "key": "B",
+       "text": "Bỏ linh kiện NG ra ngoài không thông tin cho người quản lý."
+      },
+      {
+       "key": "C",
+       "text": "Giật đèn TSS để thông tin ngay cho SP/CLD/QC để xử lý vấn đề."
+      }
+     ],
+     "answer": "C"
+    },
+    {
+     "id": "packing-5",
+     "no": 5,
+     "text": "Bạn phát hiện máy tại công đoạn của mình thiếu tài liệu, hành động nào là đúng?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Tự lấy 1 bộ tài liệu khác cho vào máy."
+      },
+      {
+       "key": "B",
+       "text": "Công đoạn bắn tài liệu ở ngay cạnh, tự bắn 1 bộ khác rồi cho vào là được."
+      },
+      {
+       "key": "C",
+       "text": "Thông tin ngay cho SP/LD tìm bộ tài liệu đúng của máy đang thiếu."
+      },
+      {
+       "key": "D",
+       "text": "Cho máy đi mà không cần thêm tài liệu."
+      }
+     ],
+     "answer": "C"
+    },
+    {
+     "id": "packing-6",
+     "no": 6,
+     "text": "Khi phát hiện sản phẩm bị bụi bẩn, có vết xước bạn làm gì?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Không làm gì cả, cứ thế đóng máy cho đi."
+      },
+      {
+       "key": "B",
+       "text": "Giật đèn TSS thông tin ngay cho SP/CLD mang máy lên repair để sửa chữa."
+      },
+      {
+       "key": "C",
+       "text": "Lau qua bụi bẩn, vết xước và cho máy đi"
+      }
+     ],
+     "answer": "B"
+    },
+    {
+     "id": "packing-7",
+     "no": 7,
+     "text": "Bạn mở hệ thống Hoàn Kiếm sai ca làm việc và đã lỡ bắn máy lên pallet rồi. Trường hợp này bạn sẽ làm gì?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Thông tin ngay cho SP/LD mở lại hệ thống về đúng ca và xử lý máy đã lên pallet."
+      },
+      {
+       "key": "B",
+       "text": "Không thông báo SP/LD, tự ý mở lại hệ thống theo ca làm việc đúng của dây chuyền."
+      },
+      {
+       "key": "C",
+       "text": "Cứ bắn máy lên pallet tiếp, không cần đổi về đúng ca làm việc."
+      },
+      {
+       "key": "D",
+       "text": "Đáp án B & C đúng"
+      }
+     ],
+     "answer": "A"
+    },
+    {
+     "id": "packing-8",
+     "no": 8,
+     "text": "Bạn phát hiện số lượng mực màu bị lệch so với số mượng mực đen, bạn sẽ làm gì?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Không làm gì cả, đằng nào cuối giờ làm việc SP/CLD sẽ kiểm tra mực và phát hiện thôi."
+      },
+      {
+       "key": "B",
+       "text": "Giật đèn TSS thông tin ngay cho SP/CLD/QC để điều tra và xử lý."
+      },
+      {
+       "key": "C",
+       "text": "Cho máy đi và bắn mực của máy khác."
+      }
+     ],
+     "answer": "B"
+    }
+   ]
+  }
+ ]
+}
