@@ -63,6 +63,8 @@
   table.sum td:last-child { text-align: right; font-weight: 600; }
   .status { font-size: 13px; }
   .status.ok { color: var(--ok); } .status.bad { color: var(--bad); } .status.wait { color: var(--muted); }
+  .link-btn { display: block; margin: 6px auto 0; background: none; border: none; color: var(--muted); font-size: 14px; text-decoration: underline; padding: 8px; cursor: pointer; }
+  .banner .link-btn { display: inline; margin: 0; padding: 0; color: inherit; font-weight: 600; }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -122,10 +124,28 @@ async function boot() {
   try { S = JSON.parse(localStorage.getItem(STATE_KEY) || "null"); } catch { S = null; }
   // trạng thái cũ không khớp ngân hàng câu hỏi hiện tại -> bỏ
   if (S && !(S.sections || []).every(id => section(id))) S = null;
+  resumed = !!S && S.phase !== "finished";
   flushQueue();
   route();
 }
-window.addEventListener("online", flushQueue);
+window.addEventListener("online", retryNow);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") retryNow(); });
+
+/* ---------- Huỷ bài / đổi người (cho máy dùng chung) ---------- */
+let resumed = false;   // true khi trang vừa mở lại một bài đang làm dở
+function cancelAttempt() {
+  const done = S.results.length;
+  const msg = `Huỷ bài đang làm của mã NV ${S.employeeId}?` + (done ? `\n${done} công đoạn đã hoàn thành vẫn được giữ kết quả.` : "");
+  if (!confirm(msg)) return;
+  const prefill = { cell: S.cell };
+  S = null; resumed = false; save(); renderInfo(prefill);
+}
+function cancelLink() { return el("button", { class: "link-btn", onclick: cancelAttempt }, "Huỷ bài / Đổi người"); }
+function resumeBanner() {
+  if (!resumed) return null;
+  return el("div", { class: "banner warn" }, `Đang tiếp tục bài làm dở của mã NV ${S.employeeId}. Không phải bạn? `,
+    el("button", { class: "link-btn", onclick: cancelAttempt }, "Huỷ bài / Đổi người"));
+}
 
 function route() {
   if (!S) return renderInfo();
@@ -208,6 +228,7 @@ function startRound(qids) {
   S.cur.answers = {};
   S.cur.pos = 0;
   S.phase = "quiz";
+  resumed = false;
   save(); route();
 }
 
@@ -227,7 +248,7 @@ function renderQuestion() {
       el("span", { class: "opt-key" }, o.key), el("span", {}, o.text)));
   }
   function pick(key) {
-    c.answers[qid] = key; save();
+    c.answers[qid] = key; resumed = false; save();
     // tự chuyển sang câu chưa làm tiếp theo cho nhanh
     setTimeout(() => {
       const next = nextUnanswered();
@@ -241,6 +262,7 @@ function renderQuestion() {
     el("button", { class: (c.answers[id] ? "done " : "") + (i === c.pos ? "cur" : ""), "aria-label": "Câu " + (i + 1), onclick: () => { c.pos = i; save(); renderQuestion(); } }, i + 1)));
 
   app.replaceChildren(
+    resumeBanner(),
     el("div", { class: "card" },
       el("div", { class: "qhead" },
         el("span", {}, `Câu ${c.pos + 1}/${total}`),
@@ -250,6 +272,7 @@ function renderQuestion() {
       opts,
     ),
     total > 1 ? dots : null,
+    cancelLink(),
   );
 
   const prev = el("button", { class: "btn ghost", disabled: c.pos === 0, onclick: () => { c.pos--; save(); renderQuestion(); scrollTop(); } }, "← Câu trước");
@@ -287,6 +310,7 @@ function renderRoundResult() {
   const c = S.cur, sec = section(c.secId);
   const n = c.lastWrong.length;
   app.replaceChildren(
+    resumeBanner(),
     el("div", { class: "card" },
       el("div", { class: "banner bad" },
         el("div", { class: "big" }, `${c.lastTotal - n}/${c.lastTotal}`),
@@ -294,6 +318,7 @@ function renderRoundResult() {
       el("p", {}, `Bạn cần làm lại ${n} câu sai của công đoạn `, el("b", {}, sec.name), " cho đến khi trả lời đúng hết."),
       el("p", { class: "hint" }, "Đáp án đúng không được hiển thị — hãy đọc kỹ và suy nghĩ lại theo Work standard."),
     ),
+    cancelLink(),
   );
   setBar(el("button", { class: "btn", onclick: () => { c.round++; startRound(c.lastWrong); } }, `Làm lại ${n} câu sai`));
   scrollTop();
@@ -341,8 +366,10 @@ function renderSectionDone() {
   const r = S.results[S.results.length - 1];
   const nextSec = section(S.sections[S.secIndex + 1]);
   app.replaceChildren(
+    resumeBanner(),
     el("div", { class: "banner ok" }, el("b", {}, "✓ Hoàn thành công đoạn " + r.sectionName)),
     resultCard(r),
+    cancelLink(),
   );
   setBar(el("button", { class: "btn", onclick: () => { S.secIndex++; startSection(); scrollTop(); } }, "Tiếp tục: " + nextSec.name + " →"));
   updateStatuses();
@@ -369,32 +396,51 @@ function renderFinished() {
 function getQueue() { try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); } catch { return []; } }
 function setQueue(q) { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); }
 function enqueue(r) { const q = getQueue(); q.push(r); setQueue(q); }
-const sentKeys = new Set();
 let flushing = false;
+let retryTimer = null, retryAttempt = 0;
+const SEND_TIMEOUT_MS = 45000;          // Apps Script có thể chờ khoá tới 30s
+// Tự gửi lại: 3s, 6s, 12s, 24s, 48s rồi tối đa 60s/lần, mỗi lần nhân ngẫu nhiên 0.5–1.5
+// để hàng trăm máy không cùng gửi lại một lúc (tránh "thundering herd").
+function scheduleRetry() {
+  if (retryTimer || getQueue().length === 0 || !API_URL.startsWith("https://")) return;
+  const base = Math.min(60000, 3000 * 2 ** retryAttempt);
+  const delay = Math.round(base * (0.5 + Math.random()));
+  retryAttempt++;
+  retryTimer = setTimeout(() => { retryTimer = null; flushQueue(); }, delay);
+}
+function retryNow() {
+  if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+  flushQueue();
+}
+async function sendOne(item) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), SEND_TIMEOUT_MS);
+  try {
+    // body là chuỗi -> Content-Type text/plain -> không có preflight CORS (Apps Script không hỗ trợ OPTIONS)
+    const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(item), redirect: "follow", signal: ctrl.signal });
+    const j = await r.json();   // Google quá tải trả trang HTML -> lỗi parse -> coi như thất bại
+    if (j && j.ok === true) return true;
+    console.warn("API trả lỗi:", j);
+    return false;
+  } catch (e) {
+    console.warn("Gửi thất bại, sẽ tự thử lại:", e);
+    return false;
+  } finally { clearTimeout(t); }
+}
 async function flushQueue() {
   if (flushing) return;
+  if (!API_URL.startsWith("https://")) { updateStatuses(); return; }
   flushing = true;
   updateStatuses();
   try {
     for (const item of getQueue()) {
       const key = item.sessionId + "|" + item.sectionId;
-      let ok = false;
-      if (API_URL.startsWith("https://")) {
-        try {
-          // text/plain để trình duyệt không gửi preflight CORS (Apps Script không hỗ trợ OPTIONS)
-          const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(item), redirect: "follow" });
-          const j = await r.json();
-          ok = j && j.ok === true;
-          if (!ok) console.warn("API trả lỗi:", j);
-        } catch (e) { console.warn("Gửi thất bại, sẽ thử lại:", e); }
-      }
-      if (ok) {
-        sentKeys.add(key);
-        setQueue(getQueue().filter(x => x.sessionId + "|" + x.sectionId !== key));
-      }
+      if (!(await sendOne(item))) break;   // máy chủ bận -> dừng, đợi lượt thử lại sau
+      setQueue(getQueue().filter(x => x.sessionId + "|" + x.sectionId !== key));
     }
   } finally {
     flushing = false;
+    if (getQueue().length) scheduleRetry(); else retryAttempt = 0;
     updateStatuses();
   }
 }
@@ -403,8 +449,9 @@ function updateStatuses() {
   document.querySelectorAll("[data-status]").forEach(n => {
     const k = n.getAttribute("data-status");
     if (pending.has(k)) {
-      n.className = "status " + (flushing ? "wait" : "bad");
-      n.textContent = flushing ? "Đang gửi kết quả…" : "⚠ Chưa gửi được kết quả — đừng xoá dữ liệu trình duyệt, kết quả sẽ tự gửi lại khi có mạng.";
+      if (flushing) { n.className = "status wait"; n.textContent = "Đang gửi kết quả…"; }
+      else if (retryAttempt < 5) { n.className = "status wait"; n.textContent = "⏳ Máy chủ đang bận, trang đang tự gửi lại — vui lòng chưa tắt trang."; }
+      else { n.className = "status bad"; n.textContent = "⚠ Chưa gửi được kết quả — kiểm tra mạng. Kết quả vẫn lưu trên máy và sẽ tự gửi lại."; }
     } else {
       n.className = "status ok"; n.textContent = "✓ Đã lưu kết quả";
     }
@@ -413,7 +460,7 @@ function updateStatuses() {
   if (qn) {
     const left = getQueue().length;
     qn.classList.toggle("hidden", left === 0);
-    qn.replaceChildren(`Còn ${left} kết quả chưa gửi được. `, el("button", { class: "btn ghost", style: "margin-top:8px", onclick: flushQueue }, "Gửi lại ngay"));
+    qn.replaceChildren(`Còn ${left} kết quả chưa gửi được. `, el("button", { class: "btn ghost", style: "margin-top:8px", onclick: retryNow }, "Gửi lại ngay"));
   }
 }
 function queueNotice() { const n = el("div", { class: "banner warn hidden", id: "queueNotice" }); setTimeout(updateStatuses); return n; }

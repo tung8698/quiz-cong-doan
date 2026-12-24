@@ -9,6 +9,8 @@ quiz-app/
 ├── apps-script/Code.gs     # Script nhận kết quả, ghi vào Google Sheet
 ├── tools/build_questions.py  # Excel -> questions.json
 ├── tools/make_qr.py        # Tạo ảnh QR để in
+├── tools/load_test.py      # Thử tải: N lượt nộp bài cùng lúc
+├── qr_quiz.png             # Ảnh QR đã tạo sẵn
 └── data/Total_cau_hoi.xlsx # File Excel gốc
 ```
 
@@ -107,8 +109,10 @@ Muốn thống kê thì dùng ngay Pivot table hoặc filter của Google Sheets
 ## Các cơ chế an toàn
 
 - **Lỡ tải lại trang hoặc tắt trình duyệt:** tiến độ được lưu trong máy (localStorage), mở lại sẽ làm tiếp đúng chỗ đang dở.
-- **Mất mạng lúc nộp:** kết quả được giữ trong hàng đợi trên điện thoại và tự gửi lại khi có mạng. Trang cũng có nút "Gửi lại ngay".
-- **Gửi trùng:** Apps Script bỏ qua nếu cùng Mã phiên và Công đoạn đã có trong Sheet.
+- **Mất mạng hoặc máy chủ quá tải lúc nộp:** kết quả được giữ trong hàng đợi trên điện thoại và **tự gửi lại** sau 3s, 6s, 12s, 24s, 48s, rồi tối đa 60s một lần. Mỗi khoảng chờ được nhân với một hệ số ngẫu nhiên từ 0,5 đến 1,5 để hàng trăm máy không cùng gửi lại một lúc. Trang cũng gửi lại ngay khi có mạng trở lại hoặc khi mở lại tab, và có nút "Gửi lại ngay".
+- **Dùng chung điện thoại:** nếu mở trang mà đang có bài làm dở, trang hiện thông báo "Đang tiếp tục bài làm dở của mã NV …". Màn hình làm bài luôn có nút **"Huỷ bài / Đổi người"**. Các công đoạn đã hoàn thành vẫn được giữ kết quả, kể cả khi huỷ.
+- **Gửi trùng:** Apps Script bỏ qua nếu cùng Mã phiên và Công đoạn đã có trong Sheet. Việc tìm được thực hiện bằng TextFinder ngay trên máy chủ Google, nên sheet có nhiều dòng vẫn nhanh.
+- **Nhiều người ghi cùng lúc:** Apps Script dùng khoá ghi để các lượt ghi xếp hàng, chờ tối đa 30 giây. Hết 30 giây chưa đến lượt thì trả `busy` và trang tự gửi lại.
 - **Chèn công thức:** các ô bắt đầu bằng `= + - @` bị loại ký tự đầu để tránh công thức độc hại trong Sheet.
 
 ## Cập nhật ngân hàng câu hỏi
@@ -131,4 +135,15 @@ Muốn thống kê thì dùng ngay Pivot table hoặc filter của Google Sheets
 - **Đáp án nằm trong `questions.json` công khai.** Người rành máy tính có thể mở file này xem đáp án. Với mục đích đào tạo và nhắc lại quy trình thì chấp nhận được. Nếu cần thi nghiêm túc, phải chuyển phần chấm điểm lên server (Apps Script hoặc backend riêng).
 - **URL Apps Script cũng công khai.** Về lý thuyết, người khác có thể gửi dữ liệu giả vào Sheet. Script đã kiểm tra định dạng dữ liệu, nhưng không xác thực được người gửi.
 - **Mã nhân viên không được đối chiếu với danh sách nhân sự.** Có thể bổ sung một sheet "NhanVien" để kiểm tra nếu cần.
-- **Google Apps Script có hạn mức** khoảng 20.000 lượt gọi mỗi ngày với tài khoản thường, dư sức cho một nhà máy.
+- **Hạn mức của Google Apps Script:** giới hạn cần quan tâm là **số lượt chạy đồng thời**, khoảng 30 lượt mỗi tài khoản. Vượt mức này, Google trả lỗi "Service invoked too many times" và trang sẽ tự gửi lại. Ngoài ra, các lượt ghi phải xếp hàng qua khoá ghi, nên **tốc độ ghi chỉ khoảng vài dòng mỗi giây**. Vì vậy, khi hàng trăm người nộp cùng lúc, kết quả cuối cùng có thể mất vài phút mới vào hết Sheet, nhưng không bị mất. Tổng lượt mỗi ngày (vài trăm đến vài nghìn) không phải là vấn đề.
+
+## Thử tải
+
+```bash
+python3 tools/load_test.py --url https://script.google.com/macros/s/XXX/exec -n 500
+```
+
+- Script bắn N lượt nộp **cùng một lúc**. Mỗi lượt tự gửi lại theo đúng thuật toán của trang quiz. Khoảng 5% số lượt còn cố ý gửi lặp lại sau khi đã thành công, để kiểm tra cơ chế chống trùng.
+- Dữ liệu thử có cờ `test`, nên được ghi vào sheet **LoadTest** riêng, **không đụng vào sheet KetQua**. Nếu Apps Script vẫn đang chạy bản cũ (chưa có cờ này), script tự dừng trước khi gửi.
+- Kết quả in ra gồm: số lượt thành công, số lượt thành công ngay lần đầu, số lần phải gửi lại, các lỗi gặp phải, thời gian để ghi xong toàn bộ, và **đối chiếu số dòng trong Sheet** (kỳ vọng đúng N dòng, không mất, không trùng).
+- Thử xong thì xoá sheet LoadTest đi.

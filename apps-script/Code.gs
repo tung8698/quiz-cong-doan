@@ -1,7 +1,7 @@
 /**
  * Google Apps Script — nhận kết quả quiz và ghi vào Google Sheet.
  *
- * Cài đặt: xem HUONG_DAN.md (mục 2). Tóm tắt:
+ * Cài đặt: xem HUONG_DAN.md (Bước 1). Tóm tắt:
  *   1. Tạo Google Sheet mới -> Extensions (Tiện ích) -> Apps Script.
  *   2. Dán toàn bộ file này vào Code.gs, Save.
  *   3. Deploy -> New deployment -> Web app
@@ -9,10 +9,18 @@
  *   4. Copy URL dạng https://script.google.com/macros/s/..../exec
  *      dán vào hằng số API_URL trong index.html.
  *
+ * Khi sửa file này: Deploy -> Manage deployments -> ✏️ -> Version: New version -> Deploy
+ * (URL giữ nguyên, không cần in lại QR).
+ *
  * Mỗi lần nhân viên hoàn thành 1 công đoạn = 1 dòng trong sheet "KetQua".
+ * Dữ liệu thử tải (tools/load_test.py, có cờ test=true) ghi vào sheet "LoadTest" riêng.
  */
 
 const SHEET_NAME = 'KetQua';
+const TEST_SHEET_NAME = 'LoadTest';
+const LOCK_WAIT_MS = 30000;   // chờ tối đa 30s để đến lượt ghi
+const COL_SECTION = 4;        // cột D
+const COL_SESSION = 10;       // cột J
 const HEADERS = [
   'Thời điểm nộp',
   'Mã nhân viên',
@@ -27,23 +35,31 @@ const HEADERS = [
 ];
 
 function doPost(e) {
-  const lock = LockService.getScriptLock();
+  let body;
   try {
-    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    const err = validate_(body);
-    if (err) return json_({ ok: false, error: err });
+    body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+  } catch (ex) {
+    return json_({ ok: false, error: 'JSON không hợp lệ' });
+  }
+  const err = validate_(body);
+  if (err) return json_({ ok: false, error: err });
 
-    lock.waitLock(10000);
-    const sheet = getSheet_();
+  const lock = LockService.getScriptLock();
+  // tryLock trả false thay vì ném lỗi -> client nhận ok:false và tự gửi lại
+  if (!lock.tryLock(LOCK_WAIT_MS)) return json_({ ok: false, error: 'busy', retry: true });
+  try {
+    const sheet = getSheet_(body.test === true ? TEST_SHEET_NAME : SHEET_NAME);
 
-    // Chống ghi trùng: cùng mã phiên + công đoạn đã có thì bỏ qua
-    // (trang web có cơ chế gửi lại khi mất mạng nên có thể gửi 2 lần).
-    const key = body.sessionId + '|' + body.sectionName;
+    // Chống ghi trùng (client tự gửi lại khi lỗi mạng nên có thể gửi 2 lần):
+    // TextFinder tìm mã phiên ở cột J ngay trên server Google, không phải tải cả sheet về.
     const last = sheet.getLastRow();
     if (last > 1) {
-      const rows = sheet.getRange(2, 4, last - 1, 7).getValues(); // cột D..J
-      for (let i = 0; i < rows.length; i++) {
-        if (rows[i][6] + '|' + rows[i][0] === key) return json_({ ok: true, duplicate: true });
+      const hits = sheet.getRange(2, COL_SESSION, last - 1, 1)
+        .createTextFinder(body.sessionId).matchEntireCell(true).findAll();
+      for (const h of hits) {
+        if (sheet.getRange(h.getRow(), COL_SECTION).getValue() === body.sectionName) {
+          return json_({ ok: true, duplicate: true });
+        }
       }
     }
 
@@ -59,16 +75,27 @@ function doPost(e) {
       body.durationSec,
       body.sessionId,
     ]);
+    SpreadsheetApp.flush();     // ghi xong hẳn rồi mới nhả khoá
     return json_({ ok: true });
   } catch (ex) {
-    return json_({ ok: false, error: String(ex) });
+    return json_({ ok: false, error: String(ex), retry: true });
   } finally {
-    try { lock.releaseLock(); } catch (_) {}
+    lock.releaseLock();
   }
 }
 
-// Mở URL /exec trên trình duyệt để kiểm tra script đã chạy chưa
-function doGet() {
+// GET /exec                 -> kiểm tra script còn chạy
+// GET /exec?check=<runId>   -> (dùng cho load_test.py) đếm số dòng trong sheet LoadTest có mã phiên chứa runId
+function doGet(e) {
+  const runId = e && e.parameter && e.parameter.check;
+  if (runId) {
+    if (!/^LT-[A-Za-z0-9-]{6,40}$/.test(runId)) return json_({ ok: false, error: 'runId không hợp lệ' });
+    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TEST_SHEET_NAME);
+    if (!sh || sh.getLastRow() < 2) return json_({ ok: true, count: 0, distinct: 0 });
+    const cells = sh.getRange(2, COL_SESSION, sh.getLastRow() - 1, 1).createTextFinder(runId).findAll();
+    const keys = new Set(cells.map(c => c.getValue() + '|' + sh.getRange(c.getRow(), COL_SECTION).getValue()));
+    return json_({ ok: true, count: cells.length, distinct: keys.size });
+  }
   return json_({ ok: true, message: 'Quiz API đang hoạt động' });
 }
 
@@ -82,18 +109,16 @@ function validate_(b) {
   if (!n(b.totalQuestions) || !n(b.retries) || !n(b.firstRoundWrong) || !n(b.durationSec)) return 'số liệu không hợp lệ';
   if (typeof b.wrongQuestions !== 'string' || b.wrongQuestions.length > 500) return 'wrongQuestions không hợp lệ';
   // Chặn công thức Excel/Sheets bị chèn (=, +, -, @ ở đầu)
-  ['employeeId', 'cell', 'sectionName', 'wrongQuestions'].forEach(k => {
+  ['employeeId', 'cell', 'sectionName', 'wrongQuestions', 'sessionId'].forEach(k => {
     b[k] = b[k].trim().replace(/^[=+\-@]+/, '');
   });
   return null;
 }
 
-function getSheet_() {
+function getSheet_(name) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName(SHEET_NAME);
-  if (!sh) {
-    sh = ss.insertSheet(SHEET_NAME);
-  }
+  let sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name);
   if (sh.getLastRow() === 0) {
     sh.appendRow(HEADERS);
     sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold').setBackground('#dbe8ff');
